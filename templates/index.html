@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Print Checker</title>
+  <style>
+    .custom-btn {
+      display: inline-block;
+      background: #007bff;
+      color: white;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-right: 10px;
+      text-decoration: none;
+    }
+    .custom-btn:hover { background: #0056b3; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+    textarea { width: 100%; height: 150px; margin-top: 10px; }
+    tr:hover { background-color: #f0f0f0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Проверка файлов для печати</h1>
+
+  <form method="POST" enctype="multipart/form-data">
+    <label for="file-upload" class="custom-btn">Выберите файл</label>
+    <input id="file-upload" type="file" name="single_file" style="display:none;">
+
+    <label for="folder-upload" class="custom-btn">Выберите папку</label>
+    <input id="folder-upload" type="file" name="folder_files" webkitdirectory directory multiple style="display:none;">
+
+    <button type="submit" class="custom-btn">Проверить</button>
+  </form>
+
+  {% if report_file %}
+    <p><a href="{{ url_for('download_report') }}" class="custom-btn">Скачать отчёт</a></p>
+  {% endif %}
+
+  {% if results %}
+    <table id="results-table">
+      <tr>
+        <th>Файл</th>
+        <th>Статус</th>
+        <th>Детали</th>
+      </tr>
+      {% for filename, result in results.items() %}
+      <tr data-details="{{ result['details'] }}">
+        <td>{{ filename }}</td>
+        <td>{{ result['status'] }}</td>
+        <td>{{ result['details'] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <h3>Предпросмотр нарушений:</h3>
+    <textarea id="preview" readonly></textarea>
+  {% endif %}
+
+  <script>
+    const table = document.getElementById('results-table');
+    const preview = document.getElementById('preview');
+    if(table && preview){
+      table.addEventListener('click', function(e){
+        let target = e.target;
+        while(target && target.tagName !== 'TR'){
+          target = target.parentElement;
+        }
+        if(target && target.dataset.details){
+          preview.value = `Файл: ${target.cells[0].innerText}\nСтатус: ${target.cells[1].innerText}\nДетали:\n${target.dataset.details}`;
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
